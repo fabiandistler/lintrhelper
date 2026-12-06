@@ -54,12 +54,14 @@
 </div>
 <div class="section level3">
 <h3 id="version-bumps">Version bumps<a class="anchor" aria-label="anchor" href="#version-bumps"></a></h3>
-<p>Every PR bumps the package version, so <code>DESCRIPTION</code> and <code>NEWS.md</code> always say which release the work in flight belongs to.</p>
-<p>Write the PR’s <code>NEWS.md</code> entries under the topmost heading — the previous PR left it empty for you. Then, as the last change before pushing, run <code>usethis::use_version()</code> with the component spelled out (it prompts when called with no argument, which fails under <code>Rscript</code>):</p>
+<p>Every PR that changes behaviour sets the version it delivers and writes its <code>NEWS.md</code> entries under exactly that heading. So on <code>main</code>, <code>Version:</code> in <code>DESCRIPTION</code> equals the top <code>NEWS.md</code> heading, and that heading has entries. Nothing runs ahead: no <code>.9000</code> development version, no empty heading opened for the next PR.</p>
+<p>If the top version is already tagged, bump it. Commit the PR’s work first (<code>use_version()</code> aborts under <code>Rscript</code> while tracked files have uncommitted changes), then run it with the component spelled out (it prompts when called with no argument, which fails under <code>Rscript</code>):</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">usethis</span><span class="fu">::</span><span class="fu">use_version</span><span class="op">(</span><span class="st">"minor"</span><span class="op">)</span>  <span class="co"># or "patch"</span></span></code></pre></div>
-<p>That sets <code>Version:</code> in <code>DESCRIPTION</code> and opens a fresh empty heading on top of <code>NEWS.md</code> for the next PR. Your entries stay under the heading you wrote them under.</p>
-<p>Pick the component from what the PR does. The package is pre-1.0, so <code>"minor"</code> covers a breaking change or a new exported function, and <code>"patch"</code> covers a bug fix or a docs-only change. Never edit <code>Version:</code> by hand — <code>use_version()</code> keeps the <code>DESCRIPTION</code> and <code>NEWS.md</code> sides in step.</p>
+<p>That sets <code>Version:</code> in <code>DESCRIPTION</code> and puts the matching heading on top of <code>NEWS.md</code>. Write the PR’s entries under that heading.</p>
+<p>If the top version is not tagged yet, its release is still open: add the entries under its heading and leave the version alone. If the PR needs a bigger bump than that version carries, run <code>use_version()</code>, then move the open heading’s entries under the new heading and delete the old one.</p>
+<p>Pick the component from what the PR does. The package is pre-1.0, so <code>"minor"</code> covers a breaking change or a new exported function, and <code>"patch"</code> covers a bug fix or a docs change users notice. A PR users do not notice (refactor, tests, CI) touches neither file. Never edit <code>Version:</code> by hand — <code>use_version()</code> keeps the <code>DESCRIPTION</code> and <code>NEWS.md</code> sides in step.</p>
+<p>Releases go through a release PR for the top version (the <code>release-pr</code> skill). After it merges, <code>main</code> gets exactly one tag, <code>vX.Y.Z</code>.</p>
 </div>
 </div>
 
