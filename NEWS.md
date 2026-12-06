@@ -1,36 +1,69 @@
-# lintrhelper 0.3.5
-
-# lintrhelper 0.3.4
-
-* The pkgdown site now builds into `_site/` instead of `docs/`, which holds the hand-written agent docs under `docs/agents/`. pkgdown refuses to clear a `docs/` it did not build, so the site had not been rebuilt or deployed since those docs were added.
-
-* The MCP tools now serialise their replies to JSON themselves instead of leaving it to ellmer. ellmer 0.5.0 stopped converting a tool result that is an R list, so `mcptools` put the raw list into the MCP `text` field and every `lint_file` and `lint_project` reply, and every reply to a client on a protocol older than 2025-06-18, reached the client malformed. The JSON matches what ellmer 0.4.2 produced. Replies no longer carry `structuredContent`, which no tool declared an output schema for; the same JSON is in the `text` field. `start_mcp_server()` now also checks for `jsonlite`, which the tools call directly.
-
-# lintrhelper 0.3.3
-
-# lintrhelper 0.3.2
-
-* The README is now generated from `README.Rmd`, so its examples are executed at knit time rather than transcribed by hand: every code block and every lint shown under it is the real output of the code above it. A `readme-rmd-rendered` pre-commit hook flags a `README.md` that has fallen behind `README.Rmd`, for contributors who have run `pre-commit install`; nothing in CI enforces it.
-
-* The README is cut to under half its former length. The MCP server setup — interpreter check, per-client registration, timeout figures, tool reference, and the out-of-scope list — moves to a new "Use lintrhelper from a coding agent" vignette, which is where a reader wiring up an agent will look for it. The sections that restated the "Getting Started" and "Creating Linters Without XPath" vignettes near-verbatim are replaced by links to them, and the hand-copied function list is replaced by a link to the pkgdown reference index; that list had already drifted, omitting `start_mcp_server()`. The "install from an internal git mirror" section is dropped as generic `pak` usage against a placeholder host.
-
-* The README now states where lintrhelper overlaps lintr rather than leaving a reader to discover it. `undesirable_function_linter()`, `object_name_linter(regexes =)`, `assignment_linter()`, and `line_length_linter()` cover the same ground as four of the high-level builders, configurably; `require_function_arguments()` is the one with no lintr equivalent. Where they overlap the package's argument is ergonomics, and the README says so.
-
-# lintrhelper 0.3.1
-
-* `lint_project(changed_only = TRUE)` now lints the whole project and keeps only the groups for the files git reports as changed, instead of linting each changed file by name (#29). The invariant it promised — a changed file is reported only when a whole-project lint would report it — used to rest on a hand-written mirror of lintr's lint scope: which directories `lintr::lint_package()` walks, which paths `lintr::lint_dir()` skips, hidden files, `renv` and `packrat` libraries. That mirror needed re-checking against every lintr release, and it is now gone: lintr applies its own exclusions and the reply is filtered afterwards, so the invariant holds by construction. The trade is deliberate — the mode narrows what the agent reads, not what lintr runs, so it no longer saves the cost of the full lint.
-
-# lintrhelper 0.3.0
-
-* `create_simple_linter()`, `create_function_call_linter()`, `create_assignment_linter()`, and `forbid_symbols()` now share one internal linter factory and placeholder substitution engine (#31).
-
-# lintrhelper 0.2.0
+# lintrhelper 0.4.0
 
 ## Breaking changes
 
-* The five example linters — `no_t_f_linter()`, `no_attach_linter()`, `prefer_arrow_assignment_linter()`, `no_one_length_linter()`, and `no_sapply_linter()` — are removed (#28). Each duplicated a linter lintr already ships, so the package was promising to maintain five rules users could get from lintr directly. Use lintr's own instead: `lintr::T_and_F_symbol_linter()`, `lintr::attach_linter()`, `lintr::assignment_linter()`, `lintr::seq_linter()`, and `lintr::sapply_linter()`. `lintr::available_linters()` lists the rest; lintrhelper is for the rules lintr does not cover.
-* Removed `linter_template()` and `xpath_patterns()` (#30). Both printed reference material to the console with `cat()` rather than returning anything a caller could use, and both duplicated documentation the vignettes already carry. The XPath patterns now live in the "Understanding XPath" section of the "Getting Started" vignette, and the template code is covered by the worked examples in that vignette and in "Creating Linters Without XPath".
-* `quick_test()` now reports its result with `message()` instead of `cat()`, so the summary goes to stderr and can be suppressed with `suppressMessages()`. The lints are still returned invisibly, unchanged.
+* **Breaking:** `linter_template()` is removed, so calling it errors. It only
+  printed template code with `cat()`. Start from the worked examples in
+  `vignette("getting-started")` and `vignette("no-xpath-guide")` instead
+  (#30).
+
+* **Breaking:** `no_attach_linter()` is removed, so calling it errors and a
+  `.lintr` that lists it no longer loads. Use
+  `lintr::undesirable_function_linter()`, whose default list flags `attach()`
+  (#28).
+
+* **Breaking:** `no_one_length_linter()` is removed, so calling it errors and
+  a `.lintr` that lists it no longer loads. Use `lintr::seq_linter()`, which
+  flags `1:length(x)` (#28).
+
+* **Breaking:** `no_sapply_linter()` is removed, so calling it errors and a
+  `.lintr` that lists it no longer loads. Use
+  `lintr::undesirable_function_linter()`, whose default list flags `sapply()`
+  (#28).
+
+* **Breaking:** `no_t_f_linter()` is removed, so calling it errors and a
+  `.lintr` that lists it no longer loads. Use `lintr::T_and_F_symbol_linter()`
+  (#28).
+
+* **Breaking:** `prefer_arrow_assignment_linter()` is removed, so calling it
+  errors and a `.lintr` that lists it no longer loads. Use
+  `lintr::assignment_linter()`, which flags `=` assignments by default (#28).
+
+* **Breaking:** `quick_test()` reports its summary ("Found n lint(s):" or
+  "No lints found.") with `message()` instead of `cat()`, so
+  `capture.output(quick_test(...))` no longer captures that line and
+  `suppressMessages()` silences it. The lints are still printed and returned
+  invisibly: count the returned lints instead of parsing the summary (#30).
+
+* **Breaking:** `xpath_patterns()` is removed, so calling it errors. It only
+  printed patterns with `cat()`; they are now in the "Understanding XPath"
+  section of `vignette("getting-started")` (#30).
+
+## Minor improvements and fixes
+
+* `start_mcp_server()`'s tools work with ellmer 0.5.0, which stopped
+  converting a tool result that is an R list: every `lint_file` and
+  `lint_project` reply, and every reply to a client on an MCP protocol older
+  than 2025-06-18, reached the client malformed. The tools now serialise their
+  replies to the JSON ellmer 0.4.2 produced. Replies no longer carry
+  `structuredContent`; the same JSON is in the `text` field.
+  `start_mcp_server()` now also checks that jsonlite is installed (#63).
+
+* `start_mcp_server()`'s `lint_project` tool with `changed_only = true` lints
+  the whole project and keeps only the files git reports as changed, so a
+  changed file is reported exactly when a whole-project lint would report it.
+  It narrows what the agent reads, no longer what lintr runs (#29).
+
+* The MCP server setup (interpreter check, registration for Claude Code,
+  opencode and Codex, timeouts, tool reference) moves from the README to the
+  new `vignette("mcp-server")`, "Use lintrhelper from a coding agent". The
+  README is generated from `README.Rmd`, so its examples show real output, and
+  it says where lintrhelper overlaps lintr's own linters (#53).
+
+* The pkgdown site builds into `_site/` and is deployed again; it had not been
+  rebuilt since `docs/` started to hold hand-written documentation (#62).
+
+# lintrhelper 0.2.0
 
 # lintrhelper 0.1.0.9001 (development)
 
