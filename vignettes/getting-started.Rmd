@@ -185,10 +185,10 @@ useful as teaching examples, but in real projects use lintr's own:
 
 ```{r eval=FALSE}
 lintr::lint("my_script.R", linters = lintr::T_and_F_symbol_linter())
-lintr::lint("my_script.R", linters = lintr::attach_linter())
 lintr::lint("my_script.R", linters = lintr::assignment_linter())
 lintr::lint("my_script.R", linters = lintr::seq_linter())
-lintr::lint("my_script.R", linters = lintr::sapply_linter())
+# Its default list flags attach() and sapply()
+lintr::lint("my_script.R", linters = lintr::undesirable_function_linter())
 
 # The full list
 lintr::available_linters()
