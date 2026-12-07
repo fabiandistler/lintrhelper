@@ -7,7 +7,7 @@
 ## Citation
 
 Source:
-[`DESCRIPTION`](https://github.com/fabiandistler/lintrhelper/blob/main/DESCRIPTION)
+[`DESCRIPTION`](https://github.com/fabiandistler/lintrhelper/blob/v0.4.0/DESCRIPTION)
 
 Distler F (2026). *lintrhelper: Create Custom Lintr Rules Without XPath
 Knowledge*. R package version 0.4.0,
